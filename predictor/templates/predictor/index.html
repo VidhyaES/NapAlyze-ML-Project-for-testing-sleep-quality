@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NapAlyze - Sleep Quality Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+            width: 100%;
+        }
+        
+        html {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* Animated background elements */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            top: 80%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2), 
+                        0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+            animation: slideUp 0.8s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 100%;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .logo-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .input-group-wrapper {
+            margin-bottom: 2rem;
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .input-group-wrapper:nth-child(1) { animation-delay: 0.1s; }
+        .input-group-wrapper:nth-child(2) { animation-delay: 0.2s; }
+        .input-group-wrapper:nth-child(3) { animation-delay: 0.3s; }
+        .input-group-wrapper:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-label i {
+            margin-right: 0.75rem;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .form-control {
+            border-radius: 15px;
+            border: 2px solid #e2e8f0;
+            padding: 1rem 1.25rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(to bottom, #ffffff, #f8fafc);
+            font-size: 1rem;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), 
+                        0 8px 16px rgba(102, 126, 234, 0.15);
+            background: #ffffff;
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .form-control:hover {
+            border-color: #cbd5e1;
+        }
+
+        .gender-options {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.75rem;
+        }
+
+        .gender-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .gender-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .gender-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(to bottom, #ffffff, #f8fafc);
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .gender-label i {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .gender-option input[type="radio"]:checked + .gender-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.02);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .gender-label:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .btn-predict {
+            width: 100%;
+            padding: 1.25rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-predict::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-predict:hover::before {
+            left: 100%;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-predict:active {
+            transform: translateY(-2px);
+        }
+
+        .btn-predict i {
+            margin-right: 0.75rem;
+            font-size: 1.3rem;
+        }
+
+        @media (max-width: 768px) {
+            .glass-card {
+                padding: 1.5rem 1rem;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 0.95rem;
+            }
+
+            .logo-icon {
+                font-size: 2.5rem;
+            }
+
+            .form-control {
+                padding: 0.875rem 1rem;
+            }
+
+            .gender-options {
+                flex-direction: column;
+            }
+            
+            .form-label {
+                font-size: 0.85rem;
+            }
+            
+            .btn-predict {
+                font-size: 1rem;
+                padding: 1rem 1.5rem;
+            }
+        }
+
+        /* Tooltip effect */
+        .input-group-wrapper:hover .form-label {
+            color: #667eea;
+        }
+
+        /* Success animation placeholder */
+        @keyframes success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="main-container">
+        <div class="glass-card">
+            <div class="header-section">
+                <div class="logo-container">
+                    <i class="fas fa-bed logo-icon"></i>
+                </div>
+                <h1>NapAlyze</h1>
+                <p class="subtitle">Predict Your Sleep Quality with Advanced Analytics</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-4">
+                    <div class="col-md-6 input-group-wrapper">
+                        <label class="form-label">
+                            <i class="fas fa-clock"></i>
+                            Sleep Duration (hours)
+                        </label>
+                        <input type="number" name="sleep_duration" step="0.1" class="form-control" placeholder="e.g., 7.5" required>
+                    </div>
+
+                    <div class="col-md-6 input-group-wrapper">
+                        <label class="form-label">
+                            <i class="fas fa-running"></i>
+                            Activity Level (0-10)
+                        </label>
+                        <input type="number" name="activity" step="0.1" min="0" max="10" class="form-control" placeholder="e.g., 7" required>
+                    </div>
+
+                    <div class="col-md-6 input-group-wrapper">
+                        <label class="form-label">
+                            <i class="fas fa-brain"></i>
+                            Stress Level (0-10)
+                        </label>
+                        <input type="number" name="stress" step="0.1" min="0" max="10" class="form-control" placeholder="e.g., 5" required>
+                    </div>
+
+                    <div class="col-md-6 input-group-wrapper">
+                        <label class="form-label">
+                            <i class="fas fa-weight"></i>
+                            BMI
+                        </label>
+                        <input type="number" name="bmi" step="0.1" class="form-control" placeholder="e.g., 24.5" required>
+                    </div>
+
+                    <div class="col-md-6 input-group-wrapper">
+                        <label class="form-label">
+                            <i class="fas fa-heartbeat"></i>
+                            Heart Rate (bpm)
+                        </label>
+                        <input type="number" name="heart_rate" step="1" class="form-control" placeholder="e.g., 72" required>
+                    </div>
+
+                    <div class="col-md-6 input-group-wrapper">
+                        <label class="form-label">
+                            <i class="fas fa-shoe-prints"></i>
+                            Daily Steps
+                        </label>
+                        <input type="number" name="steps" step="1" class="form-control" placeholder="e.g., 8000" required>
+                    </div>
+
+                    <div class="col-md-6 input-group-wrapper">
+                        <label class="form-label">
+                            <i class="fas fa-birthday-cake"></i>
+                            Age
+                        </label>
+                        <input type="number" name="age" step="1" min="1" max="120" class="form-control" placeholder="e.g., 30" required>
+                    </div>
+
+                    <div class="col-md-6 input-group-wrapper">
+                        <label class="form-label">
+                            <i class="fas fa-venus-mars"></i>
+                            Gender
+                        </label>
+                        <div class="gender-options">
+                            <div class="gender-option">
+                                <input type="radio" name="gender" value="0" id="male" checked>
+                                <label for="male" class="gender-label">
+                                    <i class="fas fa-mars"></i>
+                                    Male
+                                </label>
+                            </div>
+                            <div class="gender-option">
+                                <input type="radio" name="gender" value="1" id="female">
+                                <label for="female" class="gender-label">
+                                    <i class="fas fa-venus"></i>
+                                    Female
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn-predict">
+                            <i class="fas fa-magic"></i>
+                            Analyze Sleep Quality
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
